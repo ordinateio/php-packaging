@@ -105,11 +105,3 @@ jobs:
         with:
           name: license-files-${{ inputs.version }}-windows-2022-x64
           path: .\buildroot\license\
-
-      - name: "Upload the metadata files"
-        uses: actions/upload-artifact@v6
-        with:
-          name: build-metadata-${{ inputs.version }}-windows-2022-x64
-          path: |
-            .\buildroot\build-extensions.json
-            .\buildroot\build-libraries.json
