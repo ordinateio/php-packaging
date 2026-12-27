@@ -7,11 +7,12 @@ on:
         description: "PHP version to build"
         required: true
         type: choice
-        default: "8.5.5"
+        default: "8.6.1"
         options:
-          - "8.5.5"
-          - "8.4.20"
-          - "8.3.30"
+          - "8.6.1"
+          - "8.5.14"
+          - "8.4.29"
+          - "8.3.38"
 
       extensions:
         description: "Extensions to build (comma separated)"
