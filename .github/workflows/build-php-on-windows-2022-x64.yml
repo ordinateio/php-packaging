@@ -34,12 +34,12 @@ on:
       build-micro:
         description: "Build a Micro SAPI"
         type: boolean
-        default: true
+        default: false
 
       debug:
         description: "Show full build logs"
         type: boolean
-        default: true
+        default: false
 
 env:
   GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
