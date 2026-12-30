@@ -26,6 +26,11 @@ on:
         type: string
         default: "freetype,libjpeg,libwebp"
 
+      build-zts:
+        description: "Enable ZTS (thread-safe)"
+        type: boolean
+        default: false
+
       build-cli:
         description: "Build a CLI SAPI"
         type: boolean
@@ -57,6 +62,10 @@ jobs:
       - name: "Download the SPC binary"
         run: curl.exe -fsSL -o spc.exe https://github.com/crazywhalecc/static-php-cli/releases/download/${{ env.SPC_VERSION }}/spc-windows-x64.exe
 
+      - name: "Enable ZTS (thread-safe)"
+        if: ${{ inputs.build-zts == true }}
+        run: echo "SPC_BUILD_ZTS=--enable-zts" >> $env:GITHUB_ENV
+
       - name: "Enable a CLI SAPI"
         if: ${{ inputs.build-cli == true }}
         run: echo "SPC_BUILD_CLI=--build-cli" >> $env:GITHUB_ENV
@@ -76,7 +85,7 @@ jobs:
         run: .\spc.exe download --with-php="${{ inputs.version }}" --for-extensions="${{ inputs.extensions }}" --for-libs="${{ inputs.libs }}" ${{ env.SPC_BUILD_DEBUG }} --prefer-pre-built
 
       - name: "Run the \"build\" command"
-        run: .\spc.exe build "${{ inputs.extensions }}" --with-libs="${{ inputs.libs }}" ${{ env.SPC_BUILD_CLI }} ${{ env.SPC_BUILD_MICRO }} ${{ env.SPC_BUILD_DEBUG }}
+        run: .\spc.exe build:php "${{ inputs.extensions }}" --with-libs="${{ inputs.libs }}" ${{ env.SPC_BUILD_ZTS }} ${{ env.SPC_BUILD_CLI }} ${{ env.SPC_BUILD_MICRO }} ${{ env.SPC_BUILD_DEBUG }}
 
       - name: "Print information about version of PHP"
         if: ${{ inputs.build-cli == true }}
