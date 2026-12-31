@@ -18,7 +18,7 @@ on:
         description: "Extensions to build (comma separated)"
         required: true
         type: string
-        default: "bcmath,bz2,ctype,curl,dom,ev,ffi,fileinfo,filter,iconv,libxml,mbregex,mbstring,opcache,openssl,pdo,pdo_sqlite,phar,session,shmop,simplexml,sockets,sodium,sqlite3,tokenizer,xml,xmlreader,xmlwriter,zip,zlib,gd"
+        default: "bcmath,bz2,ctype,curl,dom,ev,ffi,fileinfo,filter,iconv,libxml,mbregex,mbstring,opcache,openssl,pdo,pdo_sqlite,phar,parallel,session,shmop,simplexml,sockets,sodium,sqlite3,tokenizer,xml,xmlreader,xmlwriter,zip,zlib,gd"
 
       libs:
         description: "Libraries to build (comma separated)"
@@ -33,11 +33,6 @@ on:
 
       build-micro:
         description: "Build a Micro SAPI"
-        type: boolean
-        default: false
-
-      build-fpm:
-        description: "Build a FPM SAPI"
         type: boolean
         default: false
 
@@ -71,10 +66,6 @@ jobs:
         if: ${{ inputs.build-micro == true }}
         run: echo "SPC_BUILD_MICRO=--build-micro" >> $GITHUB_ENV
 
-      - name: "Enable a FPM SAPI"
-        if: ${{ inputs.build-fpm == true }}
-        run: echo "SPC_BUILD_FPM=--build-fpm" >> $GITHUB_ENV
-
       - name: "Enable full build logs"
         if: ${{ inputs.debug == true }}
         run: echo "SPC_BUILD_DEBUG=--debug" >> $GITHUB_ENV
@@ -85,8 +76,8 @@ jobs:
       - name: "Run the \"download\" command"
         run: ./spc download --with-php="${{ inputs.version }}" --for-extensions="${{ inputs.extensions }}" --for-libs="${{ inputs.libs }}" ${{ env.SPC_BUILD_DEBUG }} --prefer-pre-built
 
-      - name: "Run the \"build\" command"
-        run: ./spc build "${{ inputs.extensions }}" --with-libs="${{ inputs.libs }}" ${{ env.SPC_BUILD_CLI }} ${{ env.SPC_BUILD_MICRO }} ${{ env.SPC_BUILD_FPM }} ${{ env.SPC_BUILD_DEBUG }}
+      - name: "Run the \"build:php\" command"
+        run: ./spc build:php "${{ inputs.extensions }}" --with-libs="${{ inputs.libs }}" --enable-zts ${{ env.SPC_BUILD_CLI }} ${{ env.SPC_BUILD_MICRO }} ${{ env.SPC_BUILD_DEBUG }}
 
       - name: "Print information about version of PHP"
         if: ${{ inputs.build-cli == true }}
@@ -109,13 +100,6 @@ jobs:
         with:
           name: micro-${{ inputs.version }}-ubuntu-24.04-x64
           path: ./buildroot/bin/micro.sfx
-
-      - name: "Upload a FPM SAPI"
-        uses: actions/upload-artifact@v6
-        if: ${{ inputs.build-fpm == true }}
-        with:
-          name: fpm-${{ inputs.version }}-ubuntu-24.04-x64
-          path: ./buildroot/bin/php-fpm
 
       - name: "Upload the license files"
         uses: actions/upload-artifact@v6
